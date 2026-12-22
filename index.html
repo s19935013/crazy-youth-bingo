@@ -564,6 +564,12 @@ function renderGrid() {
 function syncScoreToCloud() {
   if (!state.name) return;
   const { totalDone, totalLines } = calcTotalStats();
+  // 精準統計每個型態各自完成的專屬格數
+  const breakdown = {};
+  Object.entries(PERSONAS).forEach(([k, p]) => {
+    breakdown[p.label] = state.specDone[k].filter(Boolean).length;
+  });
+
   setSync("loading", "同步進度中...");
   fetch(API_URL, {
     method: "POST", mode: "no-cors",
@@ -573,7 +579,8 @@ function syncScoreToCloud() {
       name: state.name,
       type: PERSONAS[state.myType].label,
       done: totalDone,
-      lines: totalLines
+      lines: totalLines,
+      breakdown: JSON.stringify(breakdown)
     })
   }).then(() => setSync("ok", "已同步至雲端"))
     .catch(() => setSync("err", "離線快取中"));
@@ -597,11 +604,22 @@ async function loadCloudData() {
 function renderBoard(scores) {
   const totals = {};
   Object.values(PERSONAS).forEach(p => totals[p.label] = 0);
-  scores.forEach(s => { if (totals[s.type] !== undefined) totals[s.type] += Number(s.done || 0); });
-  const maxVal = Math.max(25, ...Object.values(totals));
+  scores.forEach(s => {
+    let parsed = null;
+    try { parsed = s.breakdown ? JSON.parse(s.breakdown) : null; } catch (e) {}
+    if (parsed && typeof parsed === "object" && Object.keys(parsed).length > 0) {
+      Object.entries(parsed).forEach(([label, count]) => {
+        if (totals[label] !== undefined) totals[label] += Number(count || 0);
+      });
+    } else if (totals[s.type] !== undefined) {
+      // 相容舊資料
+      totals[s.type] += Number(s.done || 0);
+    }
+  });
+  const maxVal = Math.max(10, ...Object.values(totals));
   document.getElementById("typeBars").innerHTML = Object.entries(totals).map(([label, val]) => `
     <div class="bar-row">
-      <div class="bar-label"><span>${label}</span><span>${val} 格</span></div>
+      <div class="bar-label"><span>${label}</span><span>${val} 格（專屬）</span></div>
       <div class="bar-bg"><div class="bar-fill" style="width:${(val/maxVal)*100}%"></div></div>
     </div>`).join("");
 
