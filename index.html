@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>癲狂青年社｜2027 寒假癲狂九宮格</title>
+  <style>
+    :root {
+      --bg: #fff9f2;
+      --card: #ffffff;
+      --primary: #ff5e3a;
+      --primary-dark: #e04624;
+      --secondary: #2b2d42;
+      --accent: #ffb703;
+      --teal: #2a9d8f;
+      --muted: #6c757d;
+      --border: #f0e4d7;
+      --shadow: 0 8px 24px rgba(43, 45, 66, 0.08);
+    }
+    * { box-sizing: border-box; font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--secondary); padding-bottom: 60px; }
+    header {
+      background: linear-gradient(135deg, #ff5e3a 0%, #ff9500 100%);
+      color: #fff; padding: 18px 16px 14px; text-align: center;
+      position: sticky; top: 0; z-index: 20; box-shadow: 0 4px 12px rgba(255,94,58,0.25);
+    }
+    header h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.5px; }
+    .sync-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      margin-top: 6px; font-size: 0.78rem; background: rgba(0,0,0,0.18);
+      padding: 3px 10px; border-radius: 999px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #ffd166; }
+    .dot.ok { background: #38ef7d; }
+    .dot.err { background: #ff4d6d; }
+    nav {
+      display: flex; justify-content: center; gap: 6px; background: #fff;
+      padding: 10px 10px; border-bottom: 1px solid var(--border);
+      position: sticky; top: 76px; z-index: 15;
+    }
+    nav button {
+      flex: 1; max-width: 110px; border: none; background: transparent;
+      padding: 8px 4px; border-radius: 10px; font-size: 0.88rem; font-weight: 700;
+      color: var(--muted); cursor: pointer; transition: 0.2s;
+    }
+    nav button.active { background: #fff0eb; color: var(--primary); }
+    main { max-width: 600px; margin: 18px auto; padding: 0 14px; }
+    .card {
+      background: var(--card); border-radius: 18px; padding: 18px;
+      box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 16px;
+    }
+    .hidden { display: none !important; }
+    .btn {
+      display: inline-block; border: none; background: var(--primary); color: #fff;
+      font-weight: 700; font-size: 0.96rem; padding: 12px 18px; border-radius: 12px;
+      cursor: pointer; transition: 0.15s; text-align: center;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-block { width: 100%; }
+    .btn-outline { background: #fff; color: var(--primary); border: 2px solid var(--primary); }
+    .btn-sm { padding: 7px 12px; font-size: 0.84rem; border-radius: 9px; }
+    input[type="text"], textarea, select {
+      width: 100%; padding: 11px 12px; border: 1.5px solid var(--border);
+      border-radius: 10px; font-size: 0.95rem; margin-top: 6px; outline: none;
+    }
+    input[type="text"]:focus, textarea:focus, select:focus { border-color: var(--primary); }
+    .quiz-opt {
+      display: block; width: 100%; text-align: left; background: #fffaf5;
+      border: 1.5px solid var(--border); padding: 11px 12px; border-radius: 11px;
+      margin: 8px 0; cursor: pointer; font-size: 0.92rem; color: var(--secondary);
+      transition: 0.15s;
+    }
+    .quiz-opt:hover { border-color: var(--primary); background: #fff0eb; }
+    .persona-banner {
+      background: linear-gradient(135deg, #2b2d42 0%, #3d405b 100%);
+      color: #fff; border-radius: 16px; padding: 18px; text-align: center; margin-bottom: 14px;
+    }
+    .persona-tag {
+      display: inline-block; background: var(--accent); color: #2b2d42;
+      font-weight: 800; font-size: 0.8rem; padding: 4px 10px; border-radius: 999px;
+    }
+    .type-switcher { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+    .type-pill {
+      white-space: nowrap; border: 1.5px solid var(--border); background: #fff;
+      padding: 6px 11px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;
+      color: var(--muted); cursor: pointer;
+    }
+    .type-pill.active { background: var(--secondary); color: #fff; border-color: var(--secondary); }
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; text-align: center; }
+    .stat-box { background: #fffaf5; border: 1px solid var(--border); border-radius: 12px; padding: 10px 6px; }
+    .stat-num { font-size: 1.35rem; font-weight: 800; color: var(--primary); }
+    .stat-label { font-size: 0.78rem; color: var(--muted); }
+    .bingo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .cell {
+      aspect-ratio: 1 / 1.08; background: #fff; border: 2px solid var(--border);
+      border-radius: 14px; padding: 8px 6px; display: flex; flex-direction: column;
+      justify-content: space-between; text-align: center; cursor: pointer;
+      transition: 0.15s; user-select: none; position: relative;
+    }
+    .cell.center { border-color: var(--accent); background: #fffbea; }
+    .cell.done {
+      background: linear-gradient(135deg, #2a9d8f 0%, #38b000 100%);
+      color: #fff; border-color: transparent;
+    }
+    .cell-tag { font-size: 0.65rem; font-weight: 800; opacity: 0.78; }
+    .cell-title { font-size: 0.82rem; font-weight: 800; line-height: 1.25; }
+    .cell-desc { font-size: 0.66rem; line-height: 1.25; opacity: 0.9; overflow: hidden; }
+    .bar-row { margin: 10px 0; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 700; margin-bottom: 4px; }
+    .bar-bg { height: 12px; background: #f1e8df; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #ff5e3a, #ffb703); border-radius: 999px; transition: width 0.4s; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 9px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-size: 0.8rem; }
+    .msg-item {
+      border-left: 4px solid var(--primary); background: #fffaf5;
+      padding: 10px 12px; border-radius: 10px; margin-bottom: 10px;
+    }
+    .msg-meta { font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; }
+    .msg-text { font-size: 0.94rem; line-height: 1.4; }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: var(--secondary); color: #fff; padding: 10px 18px;
+      border-radius: 999px; font-size: 0.86rem; font-weight: 700; z-index: 50;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>癲狂青年社｜2027 寒假癲狂九宮格</h1>
+  <div class="sync-badge"><span class="dot" id="syncDot"></span><span id="syncText">準備連線...</span></div>
+</header>
+
+<nav>
+  <button id="tabQuiz" class="active" onclick="switchTab('quiz')">人格測驗</button>
+  <button id="tabGrid" onclick="switchTab('grid')">我的九宮格</button>
+  <button id="tabBoard" onclick="switchTab('board')">排行榜</button>
+  <button id="tabMsg" onclick="switchTab('msg')">金句牆</button>
+</nav>
+
+<main>
+  <!-- 1. 測驗分頁 -->
+  <section id="viewQuiz">
+    <div class="card" id="quizStartBox">
+      <h2 style="margin-top:0;">先測出你的「寒假人格」</h2>
+      <p style="color:var(--muted); font-size:0.92rem;">5 題超真實情境，測完自動解鎖你的專屬熱血儀式感九宮格，還能即時跟全社團 PK！</p>
+      <label style="font-weight:700; font-size:0.9rem;">你的社團暱稱（排行榜顯示用）</label>
+      <input type="text" id="nicknameInput" placeholder="例如：大直周杰倫、小美" maxlength="16" />
+      <button class="btn btn-block" style="margin-top:12px;" onclick="startQuiz()">開始測驗</button>
+    </div>
+
+    <div class="card hidden" id="quizQuestionBox">
+      <div style="font-size:0.82rem; color:var(--primary); font-weight:800;" id="qProgress">第 1 / 5 題</div>
+      <h3 id="qTitle" style="margin:8px 0 12px;"></h3>
+      <div id="qOptions"></div>
+    </div>
+
+    <div class="card hidden" id="quizResultBox">
+      <div class="persona-banner">
+        <span class="persona-tag" id="resTag"></span>
+        <h2 id="resTitle" style="margin:10px 0 6px;"></h2>
+        <p id="resDesc" style="margin:0; font-size:0.92rem; opacity:0.92;"></p>
+      </div>
+      <button class="btn btn-block" onclick="enterMyGrid()">進入我的專屬九宮格</button>
+      <button class="btn btn-outline btn-block" style="margin-top:8px;" onclick="resetQuiz()">重新測驗</button>
+    </div>
+  </section>
+
+  <!-- 2. 九宮格分頁 -->
+  <section id="viewGrid" class="hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+        <div>
+          <div style="font-size:0.8rem; color:var(--muted);">挑戰者</div>
+          <div style="font-weight:800; font-size:1.05rem;" id="gridUserLabel">未設定暱稱</div>
+        </div>
+        <button class="btn btn-sm btn-outline" onclick="setPreviewAsMain()" id="btnSetMain">設為主打型態</button>
+      </div>
+
+      <div class="type-switcher" id="typeSwitcher"></div>
+
+      <div class="stats-row">
+        <div class="stat-box"><div class="stat-num" id="statDone">0</div><div class="stat-label">已完成 / 9</div></div>
+        <div class="stat-box"><div class="stat-num" id="statLines">0</div><div class="stat-label">連線數</div></div>
+        <div class="stat-box"><div class="stat-num" id="statPct">0%</div><div class="stat-label">熱血度</div></div>
+      </div>
+
+      <div class="bingo-grid" id="bingoGrid"></div>
+      <p style="font-size:0.78rem; color:var(--muted); text-align:center; margin-top:12px;">
+        點擊格子即可標記完成，進度會自動同步至 Google 試算表雲端排行榜。
+      </p>
+    </div>
+  </section>
+
+  <!-- 3. 排行榜分頁 -->
+  <section id="viewBoard" class="hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0;">五大寒假人格總進度</h3>
+        <button class="btn btn-sm btn-outline" onclick="loadCloudData()">重新整理</button>
+      </div>
+      <div id="typeBars" style="margin-top:12px;"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">個人連線排行榜</h3>
+      <div id="boardContainer">載入中...</div>
+    </div>
+  </section>
+
+  <!-- 4. 金句留言板分頁 -->
+  <section id="viewMsg" class="hidden">
+    <div class="card">
+      <h3 style="margin-top:0;">留下一句你的寒假金句</h3>
+      <textarea id="msgInput" rows="3" placeholder="這寒假最荒謬的領悟，或最想留住的一句話..." maxlength="140"></textarea>
+      <button class="btn btn-block" style="margin-top:10px;" onclick="submitMessage()">送出到雲端留言板</button>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0;">社員金句牆</h3>
+        <button class="btn btn-sm btn-outline" onclick="loadCloudData()">重新整理</button>
+      </div>
+      <div id="msgList">載入中...</div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbyxt8K8Cg-bsMIeATYT76IX-Gr_Ouw_dClbX_Kx0y7AjSgSiU4X0oUWeGluu7ZCDCvT/exec";
+
+const PERSONAS = {
+  study: {
+    label: "讀書型", title: "寒假熬夜戰神",
+    desc: "別人的寒假是放假，你的寒假是彎道超車！",
+    tasks: [
+      { title: "異地閉關", desc: "去沒去過的咖啡廳或圖書館待滿 4 小時" },
+      { title: "晨間喚醒", desc: "連 3 天起床先喝大杯水 + 伸展 5 分鐘" },
+      { title: "書桌求救", desc: "在群組發此刻書桌慘況照討拍打氣" },
+      { title: "階段犒賞", desc: "完成一個階段後，吃一頓平常捨不得的" }
+    ]
+  },
+  work: {
+    label: "打工型", title: "社會歷練存錢王",
+    desc: "辛苦了！這個寒假，你的荷包跟靈魂都值得被好好犒賞。",
+    tasks: [
+      { title: "下班繞路", desc: "故意走一個沒走過的街區散步 15 分鐘" },
+      { title: "七日記帳", desc: "記帳 7 天，看清楚賺的錢飛去哪" },
+      { title: "感謝夥伴", desc: "認真傳一段感謝給職場或生活夥伴" },
+      { title: "快樂小廢物", desc: "用薪水買 200 元內超開心的小東西" }
+    ]
+  },
+  chill: {
+    label: "耍廢型", title: "床鋪最高守護者",
+    desc: "休息是為了走更長遠的路，但偶爾還是要出來曬一下太陽喔！",
+    tasks: [
+      { title: "正午出征", desc: "連 3 天中午 12 點前穿外衣走出家門" },
+      { title: "斷捨離", desc: "刪除手機相簿至少 50 張廢照" },
+      { title: "廢問答箱", desc: "在限動開無意義問答箱，回答前 3 題" },
+      { title: "一人首映", desc: "關燈配零食，看完一部收藏很久的電影" }
+    ]
+  },
+  introvert: {
+    label: "過年社恐型", title: "親戚閃避大師",
+    desc: "你已經點滿了隱身技能，這個寒假我們只在舒服的圈子裡連結。",
+    tasks: [
+      { title: "句點王實戰", desc: "準備 3 句高情商台詞，成功後群組回報" },
+      { title: "寫給明年", desc: "趁深夜安靜寫下給明年自己的 3 件事" },
+      { title: "救援熱線", desc: "跟同樣怕過年的社員約好假裝急事電話" },
+      { title: "秘密基地", desc: "找出不會被打擾的角落戴耳機獨處 1 小時" }
+    ]
+  },
+  outdoor: {
+    label: "戶外熱血型", title: "說走就走太陽之子",
+    desc: "只要風往哪裡吹，你的熱血就往哪裡去！",
+    tasks: [
+      { title: "盲搭探險", desc: "不看導航隨便搭公車/捷運 5 站下車探索" },
+      { title: "破萬步", desc: "記錄一天走超過 10,000 步並拍風景" },
+      { title: "揪團吹風", desc: "揪 1-2 位社員爬小山、看夜景或海邊" },
+      { title: "熱血宣言", desc: "在開闊處大聲喊出 2027 目標並錄音" }
+    ]
+  }
+};
+
+const COMMON_TASKS = {
+  0: { tag: "固定共通", title: "追光者", desc: "早起或看日落，帥氣合照發群組報平安" },
+  2: { tag: "固定共通", title: "數位斷食", desc: "關機飛航 3 小時，發限動標記社團" },
+  6: { tag: "固定共通", title: "秘密小善事", desc: "默默幫別人做一件小事，記在心裡" },
+  8: { tag: "固定共通", title: "寒假金句", desc: "在網站金句牆留下一句話" },
+  4: { tag: "大魔王必做", title: "社團連線任務", desc: "與 1 位社員或幹部無手機面對面 1 小時並合照" }
+};
+
+const QUIZ = [
+  {
+    q: "寒假第一天的鬧鐘，對你來說是什麼存在？",
+    opts: [
+      ["study", "照常響，我還有書要讀／計畫要趕"],
+      ["work", "響了就跳起來，早班快遲到了"],
+      ["chill", "什麼鬧鐘？寒假第一天就是要睡到自然醒"],
+      ["introvert", "趁大家還沒起床，安靜滑手機放空最棒"],
+      ["outdoor", "已經約好要衝一波日出或出門晃晃了"]
+    ]
+  },
+  {
+    q: "突然多出一個「完全沒事」的下午，你會怎麼安排？",
+    opts: [
+      ["study", "去咖啡廳或圖書館，進度超前比較安心"],
+      ["work", "先補眠，打開存摺看距離目標還差多少"],
+      ["chill", "棉被＋追劇＋零食，腳絕不沾地板"],
+      ["introvert", "戴降噪耳機，躲進房間享受絕對安靜"],
+      ["outdoor", "換雙好走的鞋，沒目的地去散步吹風"]
+    ]
+  },
+  {
+    q: "過年親戚問：「最近忙什麼？未來有什麼打算？」你的內心OS是？",
+    opts: [
+      ["study", "默默在心裡複習讀書計畫，點頭微笑"],
+      ["work", "我在賺錢存錢啦（順便炫耀戰績）"],
+      ["chill", "我正在進行深度睡眠與能量儲存計畫"],
+      ["introvert", "啟動防空警報，尋找最近的逃生出口"],
+      ["outdoor", "打算去沒去過的地方冒險！"]
+    ]
+  },
+  {
+    q: "寒假結束前，如果只能帶走一樣「戰利品」，你最想要？",
+    opts: [
+      ["study", "滿滿成就感的筆記與進步的技能"],
+      ["work", "變漂亮的帳戶餘額和一頓大餐"],
+      ["chill", "滿格電量，和零罪惡感的耍廢認證"],
+      ["introvert", "平安存活、沒被社交耗盡的精神力"],
+      ["outdoor", "風景照、步數紀錄和幾個熱血故事"]
+    ]
+  },
+  {
+    q: "在「癲狂青年社」的群組裡，你通常是哪一種角色？",
+    opts: [
+      ["study", "偶爾冒出來回報進度或被抓去唸書"],
+      ["work", "半夜下班還在群組報戰況的夜貓子"],
+      ["chill", "專職潛水按愛心，偶爾丟好笑迷因"],
+      ["introvert", "看聚會會猶豫，但私訊聊天很可以"],
+      ["outdoor", "永遠的揪團王，動不動喊「走啊出門」"]
+    ]
+  }
+];
+
+let state = JSON.parse(localStorage.getItem("crazy_youth_v1") || "null") || {
+  name: "", myType: "study", checked: {}
+};
+let previewType = state.myType || "study";
+let qIndex = 0;
+let qScore = { study: 0, work: 0, chill: 0, introvert: 0, outdoor: 0 };
+
+function saveLocal() { localStorage.setItem("crazy_youth_v1", JSON.stringify(state)); }
+
+function setSync(status, text) {
+  const dot = document.getElementById("syncDot");
+  dot.className = "dot " + (status === "ok" ? "ok" : status === "err" ? "err" : "");
+  document.getElementById("syncText").textContent = text;
+}
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.classList.remove("hidden");
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => el.classList.add("hidden"), 2300);
+}
+
+function switchTab(tab) {
+  ["Quiz", "Grid", "Board", "Msg"].forEach(t => {
+    document.getElementById("view" + t).classList.toggle("hidden", t.toLowerCase() !== tab);
+    document.getElementById("tab" + t).classList.toggle("active", t.toLowerCase() === tab);
+  });
+  if (tab === "grid") renderGrid();
+  if (tab === "board" || tab === "msg") loadCloudData();
+}
+
+function startQuiz() {
+  const name = document.getElementById("nicknameInput").value.trim();
+  if (!name) return toast("請先輸入你的暱稱喔！");
+  state.name = name; saveLocal();
+  qIndex = 0;
+  qScore = { study: 0, work: 0, chill: 0, introvert: 0, outdoor: 0 };
+  document.getElementById("quizStartBox").classList.add("hidden");
+  document.getElementById("quizResultBox").classList.add("hidden");
+  document.getElementById("quizQuestionBox").classList.remove("hidden");
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const item = QUIZ[qIndex];
+  document.getElementById("qProgress").textContent = `第 ${qIndex + 1} / ${QUIZ.length} 題`;
+  document.getElementById("qTitle").textContent = item.q;
+  const box = document.getElementById("qOptions");
+  box.innerHTML = "";
+  item.opts.forEach(([type, text]) => {
+    const btn = document.createElement("button");
+    btn.className = "quiz-opt";
+    btn.textContent = text;
+    btn.onclick = () => {
+      qScore[type]++;
+      qIndex++;
+      if (qIndex < QUIZ.length) renderQuestion();
+      else showQuizResult();
+    };
+    box.appendChild(btn);
+  });
+}
+
+function showQuizResult() {
+  const winner = Object.entries(qScore).sort((a, b) => b[1] - a[1])[0][0];
+  state.myType = winner; previewType = winner; saveLocal();
+  const p = PERSONAS[winner];
+  document.getElementById("quizQuestionBox").classList.add("hidden");
+  document.getElementById("quizResultBox").classList.remove("hidden");
+  document.getElementById("resTag").textContent = p.label;
+  document.getElementById("resTitle").textContent = `【${p.title}】`;
+  document.getElementById("resDesc").textContent = p.desc;
+  syncScoreToCloud();
+}
+
+function resetQuiz() {
+  document.getElementById("quizResultBox").classList.add("hidden");
+  document.getElementById("quizStartBox").classList.remove("hidden");
+}
+
+function enterMyGrid() { switchTab("grid"); }
+
+function calcStats(checkedArr) {
+  const linesDef = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  const done = checkedArr.filter(Boolean).length;
+  const lines = linesDef.filter(l => l.every(i => checkedArr[i])).length;
+  return { done, lines };
+}
+
+function renderGrid() {
+  document.getElementById("gridUserLabel").textContent =
+    state.name ? `${state.name}（${PERSONAS[state.myType].label}）` : "尚未設定暱稱（請先去測驗）";
+
+  const sw = document.getElementById("typeSwitcher");
+  sw.innerHTML = "";
+  Object.entries(PERSONAS).forEach(([key, p]) => {
+    const b = document.createElement("button");
+    b.className = "type-pill" + (previewType === key ? " active" : "");
+    b.textContent = p.label + (state.myType === key ? " ★" : "");
+    b.onclick = () => { previewType = key; renderGrid(); };
+    sw.appendChild(b);
+  });
+
+  document.getElementById("btnSetMain").classList.toggle("hidden", previewType === state.myType);
+
+  if (!state.checked[previewType]) state.checked[previewType] = Array(9).fill(false);
+  const arr = state.checked[previewType];
+  const { done, lines } = calcStats(arr);
+  document.getElementById("statDone").textContent = done;
+  document.getElementById("statLines").textContent = lines;
+  document.getElementById("statPct").textContent = Math.round((done / 9) * 100) + "%";
+
+  const grid = document.getElementById("bingoGrid");
+  grid.innerHTML = "";
+  const specIdx = [1, 3, 5, 7];
+  const specTasks = PERSONAS[previewType].tasks;
+
+  for (let i = 0; i < 9; i++) {
+    const info = COMMON_TASKS[i] || { tag: PERSONAS[previewType].label, ...specTasks[specIdx.indexOf(i)] };
+    const cell = document.createElement("div");
+    cell.className = "cell" + (i === 4 ? " center" : "") + (arr[i] ? " done" : "");
+    cell.innerHTML = `<div class="cell-tag">${info.tag}</div><div class="cell-title">${info.title}</div><div class="cell-desc">${info.desc}</div>`;
+    cell.onclick = () => {
+      if (previewType !== state.myType) return toast("請先點右上角「設為主打型態」再勾選喔！");
+      const prevLines = calcStats(arr).lines;
+      arr[i] = !arr[i];
+      saveLocal();
+      const next = calcStats(arr);
+      if (next.lines > prevLines) toast(`恭喜達成 ${next.lines} 條連線！`);
+      renderGrid();
+      syncScoreToCloud();
+    };
+    grid.appendChild(cell);
+  }
+}
+
+function setPreviewAsMain() {
+  state.myType = previewType; saveLocal();
+  toast(`已切換主打型態為：${PERSONAS[state.myType].label}`);
+  renderGrid();
+  syncScoreToCloud();
+}
+
+function syncScoreToCloud() {
+  if (!state.name) return;
+  const arr = state.checked[state.myType] || Array(9).fill(false);
+  const { done, lines } = calcStats(arr);
+  setSync("loading", "同步進度中...");
+  fetch(API_URL, {
+    method: "POST", mode: "no-cors",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({
+      action: "saveScore", name: state.name, type: PERSONAS[state.myType].label, done, lines
+    })
+  }).then(() => setSync("ok", "已同步至雲端"))
+    .catch(() => setSync("err", "離線快取中"));
+}
+
+async function loadCloudData() {
+  setSync("loading", "讀取雲端中...");
+  try {
+    const res = await fetch(API_URL);
+    const data = await res.json();
+    setSync("ok", "已連線雲端");
+    renderBoard(data.scores || []);
+    renderMessages(data.messages || []);
+  } catch (e) {
+    setSync("err", "無法連線雲端");
+    document.getElementById("boardContainer").innerHTML = "<p style='color:var(--muted)'>目前無法讀取雲端資料，請確認網路或稍後再試。</p>";
+    document.getElementById("msgList").innerHTML = "<p style='color:var(--muted)'>目前無法讀取留言板。</p>";
+  }
+}
+
+function renderBoard(scores) {
+  const totals = {};
+  Object.values(PERSONAS).forEach(p => totals[p.label] = 0);
+  scores.forEach(s => { if (totals[s.type] !== undefined) totals[s.type] += Number(s.done || 0); });
+  const maxVal = Math.max(9, ...Object.values(totals));
+  document.getElementById("typeBars").innerHTML = Object.entries(totals).map(([label, val]) => `
+    <div class="bar-row">
+      <div class="bar-label"><span>${label}</span><span>${val} 格</span></div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${(val/maxVal)*100}%"></div></div>
+    </div>`).join("");
+
+  if (!scores.length) {
+    document.getElementById("boardContainer").innerHTML = "<p style='color:var(--muted)'>目前還沒有人上榜，快去搶頭香！</p>";
+    return;
+  }
+  const sorted = [...scores].sort((a, b) => (b.lines - a.lines) || (b.done - a.done));
+  document.getElementById("boardContainer").innerHTML = `
+    <table><thead><tr><th>#</th><th>暱稱</th><th>型態</th><th>格數</th><th>連線</th></tr></thead><tbody>
+    ${sorted.map((s, i) => `<tr><td>${i+1}</td><td><b>${escapeHtml(s.name)}</b></td><td>${escapeHtml(s.type)}</td><td>${s.done}/9</td><td>${s.lines}</td></tr>`).join("")}
+    </tbody></table>`;
+}
+
+function renderMessages(messages) {
+  if (!messages.length) {
+    document.getElementById("msgList").innerHTML = "<p style='color:var(--muted)'>還沒有人留言，當第一個留金句的人吧！</p>";
+    return;
+  }
+  document.getElementById("msgList").innerHTML = messages.map(m => `
+    <div class="msg-item">
+      <div class="msg-meta"><b>${escapeHtml(m.name)}</b> · ${escapeHtml(m.type)} · ${escapeHtml(m.time || "")}</div>
+      <div class="msg-text">${escapeHtml(m.text)}</div>
+    </div>`).join("");
+}
+
+function submitMessage() {
+  const text = document.getElementById("msgInput").value.trim();
+  if (!state.name) return toast("請先去「人格測驗」輸入暱稱！");
+  if (!text) return toast("請先輸入金句內容！");
+  const typeLabel = PERSONAS[state.myType].label;
+  document.getElementById("msgInput").value = "";
+
+  const nowStr = new Date().toLocaleString("zh-TW");
+  const list = document.getElementById("msgList");
+  const optimistic = `<div class="msg-item"><div class="msg-meta"><b>${escapeHtml(state.name)}</b> · ${escapeHtml(typeLabel)} · ${nowStr}（傳送中）</div><div class="msg-text">${escapeHtml(text)}</div></div>`;
+  list.innerHTML = optimistic + list.innerHTML;
+
+  setSync("loading", "發布留言中...");
+  fetch(API_URL, {
+    method: "POST", mode: "no-cors",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ action: "addMessage", name: state.name, type: typeLabel, text })
+  }).then(() => {
+    setSync("ok", "留言已同步");
+    toast("金句已送出！");
+  }).catch(() => setSync("err", "傳送失敗"));
+}
+
+function escapeHtml(s) {
+  return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+
+if (state.name) {
+  document.getElementById("nicknameInput").value = state.name;
+}
+setSync("ok", "本機就緒");
+</script>
+</body>
+</html>
